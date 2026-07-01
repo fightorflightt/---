@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>芝麻知妈 · 数据看板</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+    background: #F4F6F9; color: #1E2A38; padding: 28px 20px 60px;
+    min-height: 100vh;
+  }
+  .dashboard { max-width: 960px; margin: 0 auto; }
+
+  /* header */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; }
+  .header .date-pick {
+    padding: 8px 14px; border: 1px solid #DDE1E7; border-radius: 10px;
+    background: #fff; font-size: 14px; color: #5A6675; cursor: pointer;
+  }
+
+  /* KPI cards */
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  .kpi {
+    background: #fff; border-radius: 16px; padding: 20px 22px;
+    border: 1px solid #E8ECF1; box-shadow: 0 4px 16px rgba(30,42,56,.04);
+  }
+  .kpi .label { font-size: 13px; color: #8A94A1; margin-bottom: 6px; }
+  .kpi .value { font-size: 32px; font-weight: 700; letter-spacing: -.5px; }
+  .kpi .change { font-size: 13px; margin-top: 4px; }
+  .kpi .change.up { color: #C2362A; }
+  .kpi .change.down { color: #1FB6A4; }
+
+  /* chart */
+  .card {
+    background: #fff; border-radius: 16px; padding: 22px 24px;
+    border: 1px solid #E8ECF1; box-shadow: 0 4px 16px rgba(30,42,56,.04);
+    margin-bottom: 20px;
+  }
+  .card h2 { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+  .chart-wrap { position: relative; height: 260px; }
+  .chart-wrap canvas { width: 100% !important; }
+
+  /* table */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; padding: 10px 14px; font-size: 12px; color: #8A94A1; text-transform: uppercase; letter-spacing: .06em; border-bottom: 2px solid #E8ECF1; }
+  td { padding: 12px 14px; border-bottom: 1px solid #F1F3F6; }
+  tr:hover td { background: #FAFBFC; }
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 100px;
+    font-size: 12px; font-weight: 500;
+  }
+  .badge.done { background: #D8F4F0; color: #0D8073; }
+  .badge.ret { background: #FFE6E2; color: #C2362A; }
+  .badge.pend { background: #FDF1D6; color: #8A6400; }
+
+  @media (max-width: 640px) {
+    .kpi-row { grid-template-columns: 1fr; }
+    .header { flex-direction: column; align-items: flex-start; }
+    table { font-size: 12px; }
+    th, td { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="dashboard">
+
+  <!-- 顶部 -->
+  <div class="header">
+    <div>
+      <h1>📊 芝麻知妈 · 数据看板</h1>
+      <span style="font-size:13px;color:#8A94A1;">返利业务数据概览</span>
+    </div>
+    <select class="date-pick" id="monthPicker">
+      <option value="2026-06">2026年6月</option>
+      <option value="2026-05">2026年5月</option>
+      <option value="2026-04">2026年4月</option>
+      <option value="2026-03">2026年3月</option>
+      <option value="2026-02">2026年2月</option>
+      <option value="2026-01">2026年1月</option>
+    </select>
+  </div>
+
+  <!-- KPI 卡片 -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="label">本月销售额</div>
+      <div class="value" id="kpi-sales">---</div>
+      <div class="change" id="kpi-growth"></div>
+    </div>
+    <div class="kpi">
+      <div class="label">本月订单数</div>
+      <div class="value" id="kpi-orders">---</div>
+      <div class="change" style="color:#8A94A1;">&nbsp;</div>
+    </div>
+    <div class="kpi">
+      <div class="label">预估佣金收入</div>
+      <div class="value" id="kpi-commission">---</div>
+      <div class="change" style="color:#8A94A1;">≈ 销售额 × 10%</div>
+    </div>
+  </div>
+
+  <!-- 折线图 -->
+  <div class="card">
+    <h2>📈 近12个月销售趋势</h2>
+    <div class="chart-wrap">
+      <canvas id="trendChart"></canvas>
+    </div>
+  </div>
+
+  <!-- 订单明细 -->
+  <div class="card">
+    <h2>📋 最近订单</h2>
+    <table>
+      <thead>
+        <tr><th>订单ID</th><th>商品</th><th>金额</th><th>佣金</th><th>日期</th><th>状态</th></tr>
+      </thead>
+      <tbody id="orderBody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  // ===== 第二版：从 API 拿数据（不再是假数据） =====
+  const API = '';  // 同一个服务器，不需要写域名
+
+  // 折线图
+  let chart;
+  const ctx = document.getElementById('trendChart').getContext('2d');
+
+  // 加载趋势图
+  fetch(API + '/api/sales/trend')
+    .then(r => r.json())
+    .then(data => {
+      const months = data.trend.map(d => {
+        const [, m] = d.month.split('-');
+        return parseInt(m) + '月';
+      });
+      const sales = data.trend.map(d => d.sales);
+
+      chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [{
+            label: '销售额 (¥)',
+            data: sales,
+            borderColor: '#5B6BEF',
+            backgroundColor: 'rgba(91,107,239,0.06)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 4,
+            pointBackgroundColor: '#5B6BEF',
+            borderWidth: 2.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { ticks: { callback: v => '¥' + (v/1000).toFixed(0) + 'k' }, grid: { color: '#F1F3F6' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    });
+
+  // 加载 KPI 卡片（默认加载当前月 2026-06）
+  function loadSales(month) {
+    fetch(API + '/api/sales?month=' + month)
+      .then(r => r.json())
+      .then(d => {
+        document.getElementById('kpi-sales').textContent   = '¥' + d.sales.toLocaleString();
+        document.getElementById('kpi-orders').textContent  = d.orders.toLocaleString();
+        document.getElementById('kpi-commission').textContent = '¥' + d.commission.toLocaleString();
+
+        const el = document.getElementById('kpi-growth');
+        if (d.growth >= 0) {
+          el.textContent = '↑ ' + d.growth + '% vs 上月';
+          el.className = 'change up';
+        } else {
+          el.textContent = '↓ ' + Math.abs(d.growth) + '% vs 上月';
+          el.className = 'change down';
+        }
+      });
+  }
+  loadSales('2026-06');
+
+  // 切月份
+  document.getElementById('monthPicker').addEventListener('change', function() {
+    loadSales(this.value);
+  });
+
+  // 加载订单表
+  const statusMap = { done: ['已结算','done'], ret: ['退货','ret'], pend: ['待结算','pend'] };
+  const platIcon  = { '淘宝':'🛒', '拼多多':'📦', '京东':'🐶', '抖音':'🎵' };
+
+  fetch(API + '/api/orders')
+    .then(r => r.json())
+    .then(data => {
+      const tbody = document.getElementById('orderBody');
+      data.orders.forEach(o => {
+        const [sLabel, sClass] = statusMap[o.status];
+        const shortDate = o.date.slice(5); // 只显示 MM-DD
+        tbody.innerHTML += `<tr>
+          <td style="font-family:monospace;font-size:12px;">${o.id}</td>
+          <td><span style="margin-right:6px;">${platIcon[o.platform]}</span>${o.item}</td>
+          <td style="font-weight:600;">¥${o.amount.toFixed(2)}</td>
+          <td style="color:#C2362A;font-weight:500;">¥${o.commission.toFixed(2)}</td>
+          <td style="color:#8A94A1;">${o.date}</td>
+          <td><span class="badge ${sClass}">${sLabel}</span></td>
+        </tr>`;
+      });
+    });
+</script>
+</body>
+</html>

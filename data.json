@@ -1,0 +1,26 @@
+{
+  "monthly": [
+    { "month": "2025-07", "sales": 38000, "orders": 912, "commission": 3800 },
+    { "month": "2025-08", "sales": 41000, "orders": 984, "commission": 4100 },
+    { "month": "2025-09", "sales": 39500, "orders": 948, "commission": 3950 },
+    { "month": "2025-10", "sales": 43000, "orders": 1032, "commission": 4300 },
+    { "month": "2025-11", "sales": 46000, "orders": 1104, "commission": 4600 },
+    { "month": "2025-12", "sales": 52000, "orders": 1248, "commission": 5200 },
+    { "month": "2026-01", "sales": 40000, "orders": 960, "commission": 4000 },
+    { "month": "2026-02", "sales": 38000, "orders": 912, "commission": 3800 },
+    { "month": "2026-03", "sales": 45000, "orders": 1080, "commission": 4500 },
+    { "month": "2026-04", "sales": 49000, "orders": 1176, "commission": 4900 },
+    { "month": "2026-05", "sales": 52100, "orders": 1250, "commission": 5210 },
+    { "month": "2026-06", "sales": 58420, "orders": 1283, "commission": 5842 }
+  ],
+  "orders": [
+    { "id": "D-1042", "item": "洗发水套装", "amount": 89.00, "commission": 8.90, "platform": "淘宝", "date": "2026-06-28", "status": "done" },
+    { "id": "D-1041", "item": "坚果大礼包", "amount": 59.90, "commission": 5.99, "platform": "拼多多", "date": "2026-06-28", "status": "done" },
+    { "id": "D-1040", "item": "蓝牙耳机", "amount": 199.00, "commission": 19.90, "platform": "京东", "date": "2026-06-27", "status": "done" },
+    { "id": "D-1039", "item": "短袖T恤", "amount": 49.00, "commission": 4.90, "platform": "淘宝", "date": "2026-06-27", "status": "ret" },
+    { "id": "D-1038", "item": "洗衣液", "amount": 35.90, "commission": 3.59, "platform": "抖音", "date": "2026-06-26", "status": "done" },
+    { "id": "D-1037", "item": "瑜伽垫", "amount": 79.00, "commission": 7.90, "platform": "拼多多", "date": "2026-06-26", "status": "pend" },
+    { "id": "D-1036", "item": "电风扇", "amount": 156.00, "commission": 15.60, "platform": "京东", "date": "2026-06-25", "status": "done" },
+    { "id": "D-1035", "item": "防晒霜", "amount": 69.00, "commission": 6.90, "platform": "淘宝", "date": "2026-06-25", "status": "done" }
+  ]
+}
